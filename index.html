@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GORIVA - Premium 3D Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap');
+
+  :root {
+    --color-text-primary: hsl(40, 6%, 95%);
+    --color-text-secondary: hsl(40, 6%, 82%);
+    --color-border-secondary: rgba(255, 255, 255, 0.15);
+    --color-border-tertiary: rgba(255, 255, 255, 0.08);
+    --color-background-primary: hsl(260, 87%, 3%);
+    --color-background-secondary: rgba(255, 255, 255, 0.03);
+    --border-radius-md: 10px;
+    --border-radius-lg: 20px;
+    --brand-primary: #1D9E75;
+    --brand-primary-glow: rgba(29, 158, 117, 0.4);
+    
+    /* React Bits GradientText variables */
+    --gradient-colors: #40ffaa, #4079ff, #40ffaa, #4079ff, #40ffaa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--color-background-primary);
+    perspective: 1200px;
+    overflow-x: hidden;
+    font-family: 'Inter', sans-serif;
+    color: var(--color-text-primary);
+  }
+
+  body, a, button, .pl-post, .pl-nav-links a { 
+    cursor: none !important; 
+  }
+
+  /* =========================================
+     CUSTOM ADVANCED CURSOR
+     ========================================= */
+  #custom-cursor {
+    position: fixed; width: 36px; height: 36px;
+    border: 1.5px solid var(--brand-primary);
+    background: rgba(29, 158, 117, 0.05);
+    box-shadow: 0 0 20px rgba(29, 158, 117, 0.2);
+    border-radius: 50%; pointer-events: none; z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+                height 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+                background-color 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+  }
+  #custom-cursor-dot {
+    position: fixed; width: 6px; height: 6px;
+    background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px var(--brand-primary);
+    border-radius: 50%; pointer-events: none; z-index: 10001;
+    transform: translate(-50%, -50%);
+  }
+
+  .cursor-hover {
+    width: 70px !important; height: 70px !important;
+    background: rgba(29, 158, 117, 0.15) !important;
+    border-color: transparent !important;
+    backdrop-filter: blur(4px);
+  }
+
+  /* =========================================
+     REACT BITS: GRADIENT TEXT (Vanilla Port)
+     ========================================= */
+  @keyframes gradientPan {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .animated-gradient-text {
+    display: inline-block;
+    background-image: linear-gradient(to right, var(--gradient-colors));
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gradientPan 3s ease-in-out infinite; 
+  }
+
+  .gradient-btn-wrapper {
+    position: relative;
+    display: inline-flex;
+    border-radius: var(--border-radius-md);
+    background-image: linear-gradient(to right, var(--gradient-colors));
+    background-size: 300% 100%;
+    animation: gradientPan 3s ease-in-out infinite;
+    padding: 2px;
+    box-shadow: 0 8px 25px rgba(64, 121, 255, 0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .gradient-btn-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(64, 255, 170, 0.3);
+  }
+  .gradient-btn-inner {
+    background: #020308;
+    color: #fff;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: calc(var(--border-radius-md) - 2px);
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* =========================================
+     VIDEO BACKGROUND & OVERLAY SHAPE
+     ========================================= */
+  .video-bg-wrapper {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden;
+    background: var(--color-background-primary);
+  }
+
+  #hero-video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; /* JS controls this */
+  }
+
+  .blur-overlay {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 984px; height: 527px;
+    background: rgba(3, 7, 18, 0.9);
+    filter: blur(82px);
+    pointer-events: none; z-index: -1;
+  }
+
+  .noise-overlay {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    opacity: 0.05; mix-blend-mode: overlay;
+  }
+
+  /* =========================================
+     MAIN NAV & CONTENT STRUCTURE
+     ========================================= */
+  .pl { position: relative; z-index: 10; }
+
+  .pl-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2rem; width: 100%;
+    background: transparent;
+  }
+  .pl-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.5px; }
+  .pl-logo span { color: #40ffaa; }
+  .pl-nav-links { display: flex; gap: 2rem; list-style: none; }
+  .pl-nav-links a { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.9); text-decoration: none; transition: color 0.2s; }
+  .pl-nav-links a:hover { color: #fff; }
+  
+  .pl-nav-cta {
+    background: rgba(64, 255, 170, 0.15); color: #fff;
+    border: 1px solid rgba(64, 255, 170, 0.4);
+    padding: 0.5rem 1.2rem; border-radius: 100px;
+    font-size: 13px; font-weight: 600; transition: all 0.2s;
+  }
+  .pl-nav-cta:hover { background: #40ffaa; color: #000; }
+
+  .nav-divider {
+    height: 1px; width: 100%; margin-top: 3px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  }
+
+  /* =========================================
+     HERO SECTION
+     ========================================= */
+  .pl-hero {
+    min-height: calc(100vh - 80px); /* Account for nav */
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; text-align: center; padding: 2rem 2rem 8rem;
+    overflow: visible;
+  }
+  .pl-hero-inner { max-width: 800px; margin: 0 auto; z-index: 10; }
+
+  .pl-hero h1 {
+    font-family: 'Syne', sans-serif; font-size: 76px; font-weight: 800; line-height: 1.05;
+    letter-spacing: -2px; margin-bottom: 1.5rem;
+  }
+  .pl-hero-sub {
+    font-size: 18px; color: var(--color-text-secondary); line-height: 2rem;
+    margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto; opacity: 0.8;
+  }
+  .pl-hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+
+  /* =========================================
+     LIQUID GLASS MARQUEE
+     ========================================= */
+  .marquee-wrapper {
+    position: absolute; bottom: 40px; left: 0; right: 0;
+    max-width: 1024px; margin: 0 auto;
+    display: flex; align-items: center; gap: 3rem; overflow: hidden;
+  }
+  .marquee-label {
+    font-size: 14px; color: rgba(255,255,255,0.5); white-space: nowrap; flex-shrink: 0;
+    line-height: 1.4; padding-left: 2rem; z-index: 10;
+  }
+  .marquee-track-container { flex-grow: 1; overflow: hidden; position: relative; }
+  .marquee-track-container::before, .marquee-track-container::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 40px; z-index: 5;
+  }
+  .marquee-track-container::before { left: 0; background: linear-gradient(90deg, var(--color-background-primary), transparent); }
+  .marquee-track-container::after { right: 0; background: linear-gradient(270deg, var(--color-background-primary), transparent); }
+  
+  .marquee-track {
+    display: flex; gap: 4rem; width: max-content;
+    animation: scrollMarquee 20s linear infinite;
+  }
+  @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.01); background-blend-mode: luminosity;
+    backdrop-filter: blur(4px); border: none; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative; display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--color-text-primary);
+  }
+  .liquid-glass::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  }
+  .lg-icon {
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.1); border-radius: 6px; font-size: 13px; font-weight: 700;
+  }
+
+  /* Rest of GORIVA Sections styling */
+  .pl-section { padding: 6rem 2rem; max-width: 860px; margin: 0 auto; position: relative; z-index: 10;}
+  .apple-section { opacity: 0; transform: translateY(40px) scale(0.98); transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .apple-section.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .pl-eyebrow {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: #40ffaa; margin-bottom: 1rem;
+    padding: 0.3rem 0.8rem; background: rgba(64, 255, 170, 0.1); border-radius: 100px;
+  }
+  .pl-section h2 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; }
+  .pl-section-sub { font-size: 18px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 3.5rem; }
+
+  .pl-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    border-radius: var(--border-radius-lg); padding: 2rem; transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  }
+  .glass-card:hover { border-color: rgba(64, 121, 255, 0.4); background: rgba(255, 255, 255, 0.04); transform: translateY(-5px); }
+
+  .pl-svc-icon {
+    width: 48px; height: 48px; border-radius: var(--border-radius-md);
+    background: linear-gradient(135deg, rgba(64, 255, 170, 0.2), rgba(64, 121, 255, 0.05));
+    border: 1px solid rgba(64, 255, 170, 0.3); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #40ffaa; margin-bottom: 1.25rem;
+  }
+  .pl-svc h3 { font-size: 18px; font-weight: 600; margin-bottom: 0.75rem; color: #fff; }
+  .pl-svc p { font-size: 14.5px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .pl-posts { display: flex; flex-direction: column; gap: 20px; }
+  .pl-post { position: relative; overflow: hidden; padding: 2rem;}
+  .pl-post::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 4px 0 0 4px; transition: background 0.3s;
+  }
+  .pl-post:hover::before { background: #4079ff; box-shadow: 0 0 15px #4079ff; }
+  .pl-post-head { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; }
+  .pl-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+  .av-teal { background: rgba(64, 255, 170, 0.15); color: #40ffaa; border: 1px solid rgba(64, 255, 170, 0.3); }
+  .pl-post-info { flex: 1; }
+  .pl-post-name { font-size: 15px; font-weight: 600; color: #fff; }
+  .pl-post-role { font-size: 13px; color: var(--color-text-secondary); }
+  .pl-niche-tag { font-size: 11px; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 100px; text-transform: uppercase; }
+  .tag-saas { background: rgba(64, 255, 170, 0.1); color: #40ffaa; border: 1px solid rgba(64, 255, 170, 0.3); }
+  .pl-post-body { font-size: 15.5px; line-height: 1.8; color: #e2e8f0; }
+  .pl-post-body .hook { font-weight: 600; font-size: 17px; color: #fff; }
+  .pl-post-cta { margin-top: 1.25rem; font-size: 13px; font-weight: 500; color: #40ffaa; display: flex; align-items: center; gap: 6px; }
+
+  .pl-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .pl-plan { display: flex; flex-direction: column; gap: 0.5rem; padding: 2.5rem 2rem; position: relative; }
+  .pl-plan.featured { border: 1px solid #4079ff; background: linear-gradient(180deg, rgba(64, 121, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%); transform: scale(1.02); }
+  .pl-plan.featured:hover { transform: scale(1.04) translateY(-5px); }
+  .pl-plan-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; font-weight: 700; background: #4079ff; color: #fff;
+    padding: 0.4rem 1rem; border-radius: 100px; text-transform: uppercase;
+  }
+  .pl-plan-name { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: #fff; }
+  .pl-plan-desc { font-size: 13.5px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 1rem; }
+  .pl-plan-posts { font-size: 46px; font-weight: 800; line-height: 1; margin: 0.5rem 0 1.5rem; color: #fff; }
+  .pl-plan-posts span { font-size: 15px; font-weight: 500; color: var(--color-text-secondary); }
+  .pl-plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .pl-plan-features li { font-size: 14.5px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; }
+  .pl-plan-features li i { color: #40ffaa; font-weight: bold; }
+
+  .pl-footer {
+    text-align: center; padding: 3rem 2rem; border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px; color: var(--color-text-secondary); background: rgba(0,0,0,0.4);
+  }
+  .pl-footer strong { color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="custom-cursor"></div>
+<div id="custom-cursor-dot"></div>
+
+<div class="video-bg-wrapper">
+  <video id="hero-video" muted playsinline preload="auto">
+    <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_065045_c44942da-53c6-4804-b734-f9e07fc22e08.mp4" type="video/mp4">
+  </video>
+  <div class="blur-overlay"></div>
+  <div class="noise-overlay"></div>
+</div>
+
+<div class="pl">
+
+  <div>
+    <nav class="pl-nav">
+      <div class="pl-logo">GORI<span>VA</span></div>
+      <ul class="pl-nav-links">
+        <li><a href="#services">Features ▾</a></li>
+        <li><a href="#portfolio">Solutions</a></li>
+        <li><a href="#pricing">Plans</a></li>
+        <li><a href="#">Learning ▾</a></li>
+      </ul>
+      <button class="pl-nav-cta" onclick="sendPrompt('I want to work with GORIVA')">Sign Up</button>
+    </nav>
+    <div class="nav-divider"></div>
+  </div>
+
+  <section class="pl-hero">
+    <div class="pl-hero-inner">
+      <h1>Your ideas deserve<br>to be <span class="animated-gradient-text">heard.</span></h1>
+      <p class="pl-hero-sub">We turn founder expertise into LinkedIn content that builds trust, attracts clients, and grows your brand — without stealing your time.</p>
+      
+      <div class="pl-hero-btns">
+        <div class="gradient-btn-wrapper" onclick="sendPrompt('I want to start with GORIVA ghostwriting')">
+          <button class="gradient-btn-inner">Schedule a Consult</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee-wrapper">
+      <div class="marquee-label">Relied on by brands<br>across the globe</div>
+      <div class="marquee-track-container">
+        <div class="marquee-track">
+          <div class="liquid-glass"><div class="lg-icon">V</div> Vortex</div>
+          <div class="liquid-glass"><div class="lg-icon">N</div> Nimbus</div>
+          <div class="liquid-glass"><div class="lg-icon">P</div> Prysma</div>
+          <div class="liquid-glass"><div class="lg-icon">C</div> Cirrus</div>
+          <div class="liquid-glass"><div class="lg-icon">K</div> Kynder</div>
+          <div class="liquid-glass"><div class="lg-icon">H</div> Halcyn</div>
+          <div class="liquid-glass"><div class="lg-icon">V</div> Vortex</div>
+          <div class="liquid-glass"><div class="lg-icon">N</div> Nimbus</div>
+          <div class="liquid-glass"><div class="lg-icon">P</div> Prysma</div>
+          <div class="liquid-glass"><div class="lg-icon">C</div> Cirrus</div>
+          <div class="liquid-glass"><div class="lg-icon">K</div> Kynder</div>
+          <div class="liquid-glass"><div class="lg-icon">H</div> Halcyn</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pl-section" id="services">
+    <div class="pl-eyebrow">What we do</div>
+    <h2>Built for founders who think big</h2>
+    <p class="pl-section-sub">You have insights worth sharing. We write them so the right people find you.</p>
+    <div class="pl-services">
+      <div class="glass-card pl-svc">
+        <div class="pl-svc-icon">✎</div>
+        <h3>LinkedIn ghostwriting</h3>
+        <p>Weekly posts written in your voice. Hooks, stories, and insights that actually get read.</p>
+      </div>
+      <div class="glass-card pl-svc">
+        <div class="pl-svc-icon">⚲</div>
+        <h3>Founder branding</h3>
+        <p>Define your positioning, niche, and tone so your content feels distinctly — undeniably — you.</p>
+      </div>
+      <div class="glass-card pl-svc">
+        <div class="pl-svc-icon">✦</div>
+        <h3>Content strategy</h3>
+        <p>A 30-day content plan built around your goals — growth, hiring, or client acquisition.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pl-section" id="portfolio">
+    <div class="pl-eyebrow">Sample work</div>
+    <h2>Posts that make founders stop scrolling</h2>
+    <p class="pl-section-sub">Written for SaaS, AI, and agency founders. Every post is designed to hook, hold, and convert.</p>
+    <div class="pl-posts">
+      <div class="glass-card pl-post" onclick="sendPrompt('Write me 3 more LinkedIn posts in the SaaS founder style')">
+        <div class="pl-post-head">
+          <div class="pl-avatar av-teal">AK</div>
+          <div class="pl-post-info">
+            <div class="pl-post-name">Arjun Kumar</div>
+            <div class="pl-post-role">Founder, SaaS startup</div>
+          </div>
+          <div class="pl-niche-tag tag-saas">SaaS</div>
+        </div>
+        <div class="pl-post-body">
+          <div class="hook">We had 400 users. Zero were paying.</div><br>
+          We spent 6 months building features nobody asked for.<br><br>
+          Then we did something uncomfortable: we called 20 users and just listened.<br><br>
+          What we heard changed everything.<br><br>
+          The product wasn't the problem. The onboarding was.
+        </div>
+        <div class="pl-post-cta">→ Write more like this</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pl-section" id="pricing">
+    <div class="pl-eyebrow">Pricing</div>
+    <h2>Simple, honest packages</h2>
+    <p class="pl-section-sub">No long-term contracts. Start small and scale as your brand grows.</p>
+    <div class="pl-pricing">
+      <div class="glass-card pl-plan">
+        <div class="pl-plan-name">Starter</div>
+        <div class="pl-plan-desc">For founders testing the waters</div>
+        <div class="pl-plan-posts">8 <span>posts/mo</span></div>
+        <ul class="pl-plan-features">
+          <li><i>✓</i> Voice discovery call</li>
+          <li><i>✓</i> Weekly content delivery</li>
+          <li><i>✓</i> 1 revision per post</li>
+        </ul>
+      </div>
+      <div class="glass-card pl-plan featured">
+        <div class="pl-plan-badge">Most popular</div>
+        <div class="pl-plan-name">Growth</div>
+        <div class="pl-plan-desc">For founders serious about authority</div>
+        <div class="pl-plan-posts">12 <span>posts/mo</span></div>
+        <ul class="pl-plan-features">
+          <li><i>✓</i> Strategy session included</li>
+          <li><i>✓</i> 3× per week content</li>
+          <li><i>✓</i> Unlimited revisions</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pl-footer">
+    © 2026 <strong>GORIVA</strong> · Founder Ghostwriting Agency · hello@goriva.io
+  </footer>
+
+</div>
+
+<script>
+// Scroll Reveal
+document.querySelectorAll('section').forEach(s => s.classList.add('apple-section'));
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(x => { if(x.isIntersecting) x.target.classList.add('show'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.apple-section').forEach(x => observer.observe(x));
+
+// Custom Cursor Logic
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let cursorX = mouseX;
+let cursorY = mouseY;
+
+const dot = document.getElementById('custom-cursor-dot');
+const ring = document.getElementById('custom-cursor');
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  
+  if(dot) {
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+  }
+});
+
+function renderCursor() {
+  cursorX += (mouseX - cursorX) * 0.15;
+  cursorY += (mouseY - cursorY) * 0.15;
+  
+  if(ring) {
+    ring.style.left = cursorX + 'px';
+    ring.style.top = cursorY + 'px';
+  }
+  requestAnimationFrame(renderCursor);
+}
+renderCursor();
+
+const interactiveElements = document.querySelectorAll('a, button, .pl-post, .pl-plan, .glass-card, .liquid-glass');
+interactiveElements.forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('cursor-hover'));
+});
+
+// Parallax scroll for cards
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.querySelectorAll('.glass-card').forEach((el, index) => {
+    el.style.transform = `translateY(${y * 0.01 * (index % 3)}px) rotateX(${Math.min(5, y / 300)}deg)`;
+  });
+});
+
+// Custom Video Fade Logic
+const video = document.getElementById('hero-video');
+if (video) {
+  function updateVideoOpacity() {
+    if (!video.duration) {
+      requestAnimationFrame(updateVideoOpacity);
+      return;
+    }
+    const currentTime = video.currentTime;
+    const duration = video.duration;
+    const fadeTime = 0.5;
+
+    if (currentTime < fadeTime) {
+      // Fade in over the first 0.5s
+      video.style.opacity = currentTime / fadeTime;
+    } else if (duration - currentTime < fadeTime) {
+      // Fade out over the last 0.5s
+      video.style.opacity = (duration - currentTime) / fadeTime;
+    } else {
+      // Full opacity in between
+      video.style.opacity = 1;
+    }
+    requestAnimationFrame(updateVideoOpacity);
+  }
+
+  // Handle seamless loop
+  video.addEventListener('ended', () => {
+    video.style.opacity = 0;
+    setTimeout(() => {
+      video.currentTime = 0;
+      video.play();
+    }, 100); // Wait 100ms then replay from 0
+  });
+
+  video.play().then(() => {
+    requestAnimationFrame(updateVideoOpacity);
+  }).catch(e => console.log('Autoplay blocked by browser policy:', e));
+}
+</script>
+</body>
+</html>
